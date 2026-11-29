@@ -18,7 +18,7 @@ class Report:
     def __init__(self, out_dir):
         self.out = Path(out_dir)
         self.out.mkdir(parents=True, exist_ok=True)
-        self.results, self.needs_input, self.warnings = [], [], []
+        self.results, self.candidates, self.needs_input, self.warnings = [], [], [], []
         self.seen_path = self.out / "seen_jobs.json"
         self.seen = set(json.loads(self.seen_path.read_text())) if self.seen_path.exists() else set()
 
@@ -36,6 +36,19 @@ class Report:
         return sum(r.status == "Applied" for r in self.results)
 
     def write(self):
+        with open(self.out / "candidates.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            w.writerow(["Company", "Role", "Location", "Link", "Status"])
+            for r in self.candidates:
+                w.writerow([r.company, r.role, r.location, r.link, "Eligible Easy Apply"])
+
+        with open(self.out / "applied.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            w.writerow(["Company", "Role", "Location", "Link", "Applied At"])
+            for r in self.results:
+                if r.status == "Applied":
+                    w.writerow([r.company, r.role, r.location, r.link, "Confirmed application sent"])
+
         with open(self.out / "results.csv", "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
             w.writerow(["Company", "Role", "Location", "Link", "Status", "Reason"])
@@ -51,3 +64,22 @@ class Report:
             lines += ["", "## Review these answers", ""] + [f"- {w}" for w in self.warnings]
         (self.out / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
         return self.out / "report.md"
+
+    def add_candidate(self, result):
+        if not any(c.link == result.link for c in self.candidates):
+            self.candidates.append(result)
+
+    def write_applied(self):
+        with open(self.out / "applied.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            w.writerow(["Company", "Role", "Location", "Link", "Status", "Reason"])
+            for r in self.results:
+                if r.status == "Applied":
+                    w.writerow([r.company, r.role, r.location, r.link, r.status, r.reason])
+
+    def write_candidates(self):
+        with open(self.out / "candidates.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            w.writerow(["Company", "Role", "Location", "Link"])
+            for c in self.candidates:
+                w.writerow([c.company, c.role, c.location, c.link])

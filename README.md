@@ -26,7 +26,10 @@ python -m unittest discover -s tests    # offline tests
 python -m autoapply.main explain "How many years of experience do you have with Jenkins?" --kind number
 python -m autoapply.main explain "Are you authorized to work in India?" --kind radio --options "Yes,No"
 
-# first real run: fill forms but never submit
+# first list eligible Easy Apply jobs without opening application forms
+python -m autoapply.main list
+
+# fill forms but never submit
 python -m autoapply.main run --dry-run
 
 # real run: you approve the first 3 submissions in the terminal

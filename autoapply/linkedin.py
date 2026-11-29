@@ -47,8 +47,9 @@ def pause(rng):
 
 
 class LinkedInBot:
-    def __init__(self, cfg, profile, report, dry_run=False):
-        self.cfg, self.profile, self.report, self.dry_run = cfg, profile, report, dry_run
+    def __init__(self, cfg, profile, report, dry_run=False, list_only=False):
+        self.cfg, self.profile, self.report = cfg, profile, report
+        self.dry_run, self.list_only = dry_run, list_only
         self.approvals_left = cfg["approvals_required_first_n"]
         self.job_pause = cfg["pause_between_jobs_seconds"]
         self.field_pause = cfg["pause_between_fields_seconds"]
@@ -122,7 +123,8 @@ class LinkedInBot:
                         if job_id in self.report.seen:
                             continue
                         self._process_job(job_id)
-                        self.report.mark_seen(job_id)
+                        if not self.list_only:
+                            self.report.mark_seen(job_id)
 
     def _collect_job_ids(self):
         ids = []
@@ -176,6 +178,11 @@ class LinkedInBot:
         btn = self.page.locator(SEL["easy_apply_btn"]).first
         if btn.count() == 0 or "easy apply" not in btn.inner_text().lower():
             self.report.add(res("Skipped", "no Easy Apply button (external apply or already applied)"))
+            return
+
+        candidate = res("Eligible Easy Apply")
+        self.report.add_candidate(candidate)
+        if self.list_only:
             return
 
         pause(self.job_pause)

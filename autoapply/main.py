@@ -20,7 +20,7 @@ def load_cfg(path):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="autoapply")
-    ap.add_argument("command", choices=["check", "explain", "run"])
+    ap.add_argument("command", choices=["check", "explain", "list", "run"])
     ap.add_argument("text", nargs="?", help="question text for 'explain'")
     ap.add_argument("--config", default="config.yaml")
     ap.add_argument("--dry-run", action="store_true", help="fill forms but never submit")
@@ -48,6 +48,21 @@ def main(argv=None):
         a = answer_question(args.text or "", args.kind, opts, profile, cfg)
         print("NEEDS INPUT -> job would be skipped" if a.needs_input else f"ANSWER: {a.value}",
               f"({a.note})" if a.note else "")
+        return 0
+
+    if args.command == "list":
+        if profile.missing_fields():
+            print("profile.md still has [FILL] fields:", ", ".join(profile.missing_fields()))
+            return 1
+        from .linkedin import LinkedInBot
+        report = Report(cfg["output_dir"])
+        bot = LinkedInBot(cfg, profile, report, dry_run=True, list_only=True)
+        try:
+            bot.run()
+        finally:
+            path = report.write()
+            print(f"\nCandidate list written to {cfg['output_dir']}/candidates.csv")
+            print(f"Report written to {path} and results.csv")
         return 0
 
     if profile.missing_fields():
