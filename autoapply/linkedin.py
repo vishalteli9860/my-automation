@@ -16,7 +16,7 @@ from .matcher import evaluate
 from .report import Result
 
 SEL = {
-    "card": "li[data-occludable-job-id]",
+    "card": "a[href*='/jobs/view/']",
     "title": ".job-details-jobs-unified-top-card__job-title, h1",
     "company": ".job-details-jobs-unified-top-card__company-name",
     "location": ".job-details-jobs-unified-top-card__primary-description-container",
@@ -126,11 +126,26 @@ class LinkedInBot:
 
     def _collect_job_ids(self):
         ids = []
-        cards = self.page.locator(SEL["card"])
+
+        # LinkedIn currently exposes stable /jobs/view/<id>/ links even when
+        # the old li[data-occludable-job-id] card wrapper is unavailable.
+        links = self.page.locator(SEL["card"])
+        for i in range(links.count()):
+            link = links.nth(i)
+            link.scroll_into_view_if_needed()
+            href = link.get_attribute("href") or ""
+            match = re.search(r"/jobs/view/(\d+)", href)
+            if match and match.group(1) not in ids:
+                ids.append(match.group(1))
+
+        if ids:
+            return ids
+
+        cards = self.page.locator("li[data-occludable-job-id], [data-job-id]")
         for i in range(cards.count()):
             card = cards.nth(i)
             card.scroll_into_view_if_needed()
-            jid = card.get_attribute("data-occludable-job-id")
+            jid = card.get_attribute("data-occludable-job-id") or card.get_attribute("data-job-id")
             if jid and jid not in ids:
                 ids.append(jid)
         return ids
