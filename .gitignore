@@ -1,0 +1,10 @@
+output/browser_profile/
+output/*.json
+output/*.csv
+output/report.md
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+data/resume.pdf

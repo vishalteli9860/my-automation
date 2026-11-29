@@ -1,0 +1,71 @@
+# ---------- files ----------
+profile_path: data/profile.md
+resume_path: data/resume.pdf
+output_dir: output
+
+# ---------- search ----------
+searches:
+  - "AWS DevOps Engineer"
+  - "DevOps Engineer"
+  - "Cloud DevOps Engineer"
+  - "Cloud Engineer"
+  - "Platform Engineer"
+  - "SRE"
+locations:            # LinkedIn location strings; taken from profile.md preferred locations
+  - "Pune, Maharashtra, India"
+  - "Mumbai, Maharashtra, India"
+  - "Bengaluru, Karnataka, India"
+  - "Hyderabad, Telangana, India"
+  - "India"           # use with remote_only if you want remote roles anywhere
+date_posted: r86400   # r86400 = past 24 hours, r604800 = past week
+experience_levels: [3, 4]   # 3 = Associate, 4 = Mid-Senior
+easy_apply_only: true
+max_pages_per_search: 2
+
+# ---------- limits (from your master prompt) ----------
+max_applications_per_run: 15
+approvals_required_first_n: 3     # show summary + wait for your OK on the first N
+pause_between_jobs_seconds: [20, 60]
+pause_between_fields_seconds: [0.6, 1.8]
+
+# ---------- eligibility ----------
+experience:
+  candidate_years: 4.5
+  max_min_years: 6        # skip if the JD's minimum is above this (7+ is always skipped)
+  min_max_years: 4        # skip if the JD's upper bound is below this (e.g. "1-3 years")
+  apply_if_unstated: false  # false = skip JDs that state no experience requirement
+min_skill_matches: 4      # of: aws, terraform, docker, kubernetes, jenkins, linux, python, shell, helm, argo
+title_must_contain_any:
+  - devops
+  - dev ops
+  - sre
+  - site reliability
+  - cloud engineer
+  - cloud devops
+  - platform engineer
+  - infrastructure engineer
+title_must_not_contain_any:
+  - intern
+  - trainee
+  - unpaid
+  - data engineer
+  - software developer
+  - java developer
+  - full stack
+  - tester
+  - qa
+  - sap
+  - salesforce
+  - manager
+  - director
+jd_deal_breakers:         # skip if any appears in the description
+  - unpaid
+  - internship
+  - 7+ years
+  - 8+ years
+  - 10+ years
+avoid_companies: []       # also read from profile.md ("Avoid companies")
+
+# ---------- answering ----------
+use_decimal_experience: false   # LinkedIn number boxes usually reject decimals
+unlisted_skill_policy: zero     # zero = answer 0 (per profile.md), skip = stop and list under Needs my input
